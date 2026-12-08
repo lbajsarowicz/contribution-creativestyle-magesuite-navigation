@@ -2,8 +2,15 @@
 
 namespace MageSuite\Navigation\Migration;
 
+use Magento\Framework\App\ResourceConnection;
+
 class AddIncludeInMobileDefaultValue
 {
+    /**
+     * @var ResourceConnection
+     */
+    protected $resourceConnection;
+
     /**
      * @var \Magento\Framework\DB\Adapter\AdapterInterface
      */
@@ -26,12 +33,12 @@ class AddIncludeInMobileDefaultValue
 
 
     public function __construct(
-        \Magento\Framework\App\ResourceConnection $resourceConnection,
+        ResourceConnection $resourceConnection,
         \Magento\Store\Model\StoreManagerInterface $storeManager,
         \Magento\Framework\EntityManager\MetadataPool $metadataPool,
         \Psr\Log\LoggerInterface $logger
     ) {
-        $this->connection = $resourceConnection->getConnection();
+        $this->resourceConnection = $resourceConnection;
         $this->storeManager = $storeManager;
         $this->logger = $logger;
         $this->metadataPool = $metadataPool;
@@ -39,8 +46,9 @@ class AddIncludeInMobileDefaultValue
 
     public function execute($includeInMobileAttributeId, $includeInDesktopAttributeId)
     {
-        $categoryEntityTable = $this->connection->getTableName('catalog_category_entity');
-        $categoryEntityIntTable = $this->connection->getTableName('catalog_category_entity_int');
+        $this->connection = $this->resourceConnection->getConnection();
+        $categoryEntityTable = $this->resourceConnection->getTableName('catalog_category_entity');
+        $categoryEntityIntTable = $this->resourceConnection->getTableName('catalog_category_entity_int');
 
         $linkField = $this->metadataPool->getMetadata(\Magento\Catalog\Api\Data\CategoryInterface::class)->getLinkField();
 
